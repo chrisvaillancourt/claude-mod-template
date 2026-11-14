@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { CommandSpec, EngineInterface, Register, ToolSpec } from 'claude-code'
 
 import { INITIAL, USAGE, configFrom, isActive, parseArgs, statusText } from './policy'
 import type { Config } from '../types'
@@ -23,15 +23,53 @@ function log($: EngineInterface, text: string) {
   }
 }
 
+function errorText(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
+}
+
+/**
+ * Registration never throws out of session.start: the engine refuses a name
+ * it reserves as a built-in, and refuses every register when no session is
+ * bound, and an uncaught throw there skips the rest of the hook. Headless
+ * sessions (`claude -p`, the SDK) have no prompt to type a command at, so the
+ * command is skipped there. Each failure is one debug-log line.
+ */
+async function registerCommand($: EngineInterface, isInteractive: boolean, spec: CommandSpec): Promise<boolean> {
+  if (!isInteractive) {
+    log($, `/${spec.name} not registered: headless session`)
+    return false
+  }
+  try {
+    await $.command.register(spec)
+    return true
+  } catch (err) {
+    log($, `/${spec.name} not registered: ${errorText(err)}`)
+    return false
+  }
+}
+
+/** Like registerCommand, for a tool the model calls; tools work headless too, so they are always tried. */
+async function registerTool($: EngineInterface, spec: ToolSpec): Promise<boolean> {
+  try {
+    await $.tool.register(spec)
+    return true
+  } catch (err) {
+    log($, `tool ${spec.name} not registered: ${errorText(err)}`)
+    return false
+  }
+}
+
 export const register: Register = (on, options) => {
   config = configFrom(options)
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({
+    await registerCommand($, e.isInteractive, {
       name: NAME,
       description: 'Show or set whether mod-template is on for this session',
       argumentHint: '[on|off|status]',
     })
+    // Per-session setup goes here, after registration: it runs even when
+    // registration was refused or skipped.
     return next(e)
   })
 

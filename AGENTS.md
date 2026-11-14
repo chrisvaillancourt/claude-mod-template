@@ -39,6 +39,7 @@ The API is early access and changes between releases; the declarations are the a
 
 ### Engine constraints found the hard way (Claude Code 2.1.29x–2.1.310)
 
+- **Guard every `$.command.register` and `$.tool.register` in `session.start`** (the template's `registerCommand`/`registerTool`): try/catch, one debug-log line, carry on; skip commands when `e.isInteractive` is false. The engine refuses a name it reserves (`/checkpoint`, the built-in `/rewind` alias) and refuses every register when no session is bound, and the uncaught throw skipped the rest of `session.start`.
 - `$.prompt.submit` is refused from inside a `command.run` hook (it would wait on the turn the hook holds). Submit from a `$.clock.after(0, …)` timer.
 - `$.session.compact` rejects while a turn runs and in headless sessions.
 - A plugin's submitted prompt never expands `@` mentions; `$.prompt.fill` lets the person send it instead.
