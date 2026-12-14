@@ -7,7 +7,8 @@
 # name, the command and the $.state key). <dest-dir> defaults to
 # ../claude-<mod-name> beside this template. The copy leaves out .git and
 # generated files, renames every `mod-template` to <mod-name>, drops the
-# template-only scripts/new-mod.sh, runs `git init` and makes one commit.
+# template-only scripts/new-mod.sh and the README's template note, runs
+# `git init` and makes one commit.
 set -euo pipefail
 
 name="${1:?usage: new-mod.sh <mod-name> [<dest-dir>] [description]}"
@@ -20,6 +21,10 @@ desc="${3:-}"
 mkdir -p "$dest"
 rsync -a --exclude .git --exclude .claude-plugin/types --exclude tsconfig.json --exclude .DS_Store \
   --exclude scripts/new-mod.sh "$template/" "$dest/"
+
+# The README's "this repository is also the template" note (and the blank line
+# after it) describes the template only.
+sed -i '' -e '/^> This repository is also the template for new mods:/{N;d;}' "$dest/README.md"
 
 # Rename the placeholder everywhere (file contents only; no file is named after it).
 grep -rl --exclude-dir=.git 'mod-template' "$dest" | while IFS= read -r f; do

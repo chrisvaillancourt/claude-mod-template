@@ -2,13 +2,17 @@
 
 A Claude Code mod (function-hook plugin). Replace this paragraph with what the mod does and why, in two or three sentences.
 
-> This repository is also the template for new mods: `scripts/new-mod.sh <mod-name>` creates `../claude-<mod-name>` with every `mod-template` renamed, a fresh git history and one commit. Delete this note in the new repo.
+> This repository is also the template for new mods: `scripts/new-mod.sh <mod-name>` creates `../claude-<mod-name>` with every `mod-template` renamed, a fresh git history and one commit. The script leaves this note out of the new repo.
 
 ## Behavior
 
 - What the mod does, when, and to which conversations (main only, or subagents too).
 - What it costs (model calls, tokens) and how the options bound it.
 - What it never does.
+
+## Team, Enterprise and managed environments
+
+Which of the mod's hooks Claude Code's built-in managed plugin passes on before the mod sees them, and what still works. Say "not checked yet" until a managed session has been tried.
 
 ## Command
 
